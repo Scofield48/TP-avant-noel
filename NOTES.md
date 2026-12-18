@@ -1,7 +1,7 @@
 # Notes du binôme
 
 **Binôme :** ANDRINIRIANA Tsiferana Fortune (A, ETU004343) et ROVAFITIAVANA Diary (B, ETU004296)
-**Groupe / classe :** à compléter
+**Groupe / classe :** Groupe A 
 
 ## Répartition du travail
 
