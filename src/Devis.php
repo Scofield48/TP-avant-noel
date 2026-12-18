@@ -26,6 +26,16 @@ final class Devis
         if ($erreurs !== []) {
             return ['erreurs' => $erreurs, 'devis' => null];
         }
+        $nuits = Dates::nuits($demande['arrivee'], $demande['depart']);
+        $minimum = Saison::sejourMinimal($nuits);
+        if (count($nuits) < $minimum) {
+            $erreurs[] = sprintf(
+                'Séjour minimal non respecté : %s minimum pour ces dates (%s demandée%s).',
+                Format::pluriel($minimum, 'nuit', 'nuits'),
+                Format::pluriel(count($nuits), 'nuit', 'nuits'),
+                count($nuits) > 1 ? 's' : ''
+            );
+        }
         $conflits = Disponibilite::conflits($db, $demande['id_bungalow'], $demande['arrivee'], $demande['depart']);
         if ($conflits['reservations'] > 0) {
             $erreurs[] = 'Bungalow indisponible : une réservation confirmée occupe au moins une nuit de cette période.';
@@ -36,6 +46,7 @@ final class Devis
         if ($erreurs !== []) {
             return ['erreurs' => $erreurs, 'devis' => null];
         }
-        return ['erreurs' => [], 'devis' => null];
+        $termines = Clients::sejoursTermines($db, $demande['email'], $jour);
+        return ['erreurs' => [], 'devis' => Tarif::calculer($bungalow, $demande, $termines, $jour)];
     }
 }
