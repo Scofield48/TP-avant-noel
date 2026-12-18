@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Devis;
 use Bungalows\Presentation;
+use Bungalows\Recherche;
 use Bungalows\Reservations;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -28,6 +29,8 @@ function page(array $extra = []): void
         'saisie' => [],
         'resultat' => null,
         'message' => null,
+        'recherche' => null,
+        'saisie_libre' => [],
     ]);
 }
 
@@ -51,6 +54,16 @@ function jourDuFormulaire(): string
 {
     $jour = (string) (Flight::request()->data->jour ?: Flight::request()->query->jour);
     return $jour !== '' ? $jour : date('Y-m-d');
+}
+
+function rechercheLibre(): array
+{
+    $d = Flight::request()->data;
+    return [
+        'id_bungalow' => (int) $d->id_bungalow,
+        'nuits' => (int) $d->nuits,
+        'debut' => (string) $d->debut,
+    ];
 }
 
 Flight::route('GET /', fn () => page());
@@ -91,6 +104,14 @@ Flight::route('POST /annuler/@id', function ($id) {
     page(['message' => $annulation['ok']
         ? ['type' => 'ok', 'texte' => Presentation::annulation($annulation)]
         : ['type' => 'erreur', 'texte' => implode(' ', $annulation['erreurs'])]]);
+});
+
+Flight::route('POST /libre', function () {
+    $saisie = rechercheLibre();
+    page([
+        'saisie_libre' => $saisie,
+        'recherche' => Recherche::executer(Base::ouvrir(), $saisie['id_bungalow'], $saisie['nuits'], $saisie['debut']),
+    ]);
 });
 
 Flight::start();
