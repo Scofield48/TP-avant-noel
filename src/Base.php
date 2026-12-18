@@ -31,9 +31,15 @@ final class Base
         return $db;
     }
 
-    private static function connexion(string $dsn): PDO
+    public static function fichier(string $chemin, int $delai = 5): PDO
+    {
+        return self::connexion('sqlite:' . $chemin, $delai);
+    }
+
+    private static function connexion(string $dsn, int $delai = 5): PDO
     {
         $db = new PDO($dsn);
+        $db->setAttribute(PDO::ATTR_TIMEOUT, $delai);
         $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $db->exec('PRAGMA foreign_keys = ON');
