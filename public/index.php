@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Devis;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -52,9 +53,17 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /devis', function () {
+    $demande = demande();
+    $evaluation = Devis::evaluer(Base::ouvrir(), $demande, jourDuFormulaire());
+    if ($evaluation['erreurs'] !== []) {
+        page(['saisie' => $demande, 'resultat' => ['erreurs' => $evaluation['erreurs'], 'lignes' => [], 'detail' => [], 'reservable' => false]]);
+        return;
+    }
+    page([
+        'saisie' => $demande,
+        'message' => ['type' => 'ok', 'texte' => 'Demande acceptable : le bungalow est disponible et la demande respecte les règles.'],
+    ]);
+});
 
 Flight::start();
