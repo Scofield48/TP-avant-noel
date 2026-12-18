@@ -25,20 +25,29 @@ final class Annulation
         return 100;
     }
 
-    public static function calculer(array $reservation, string $jour): array
-    {
-        $jours = Dates::ecartJours($jour, $reservation['arrivee']);
-        $hauteSaison = Saison::estHaute($reservation['arrivee']);
-        $pourcentage = self::pourcentage($jours, $hauteSaison);
-        $penalite = Arrondi::pourcentage((int) $reservation['net'], $pourcentage);
-        $verse = (int) $reservation['verse'];
-        return [
-            'jours' => $jours,
-            'haute_saison' => $hauteSaison,
-            'pourcentage' => $pourcentage,
-            'penalite' => $penalite,
-            'remboursement' => max(0, $verse - $penalite),
-            'reste_du' => max(0, $penalite - $verse),
-        ];
-    }
+   public static function calculer(array $reservation, string $jour): array
+{
+    $dateArrivee = $reservation['arrivee'];
+    $joursRestants = Dates::ecartJours($jour, $dateArrivee);
+
+    $estHauteSaison = Saison::estHaute($dateArrivee);
+    $tauxPenalite = self::pourcentage($joursRestants, $estHauteSaison);
+
+    $montantNet = (int) $reservation['net'];
+    $montantVerse = (int) $reservation['verse'];
+
+    $montantPenalite = Arrondi::pourcentage($montantNet, $tauxPenalite);
+
+    $montantRembourse = max(0, $montantVerse - $montantPenalite);
+    $montantRestant = max(0, $montantPenalite - $montantVerse);
+
+    return [
+        'jours' => $joursRestants,
+        'haute_saison' => $estHauteSaison,
+        'pourcentage' => $tauxPenalite,
+        'penalite' => $montantPenalite,
+        'remboursement' => $montantRembourse,
+        'reste_du' => $montantRestant,
+    ];
+}
 }
