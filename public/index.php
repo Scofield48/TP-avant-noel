@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Devis;
+use Bungalows\Presentation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -57,11 +58,12 @@ Flight::route('POST /devis', function () {
     $demande = demande();
     $evaluation = Devis::evaluer(Base::ouvrir(), $demande, jourDuFormulaire());
     if ($evaluation['erreurs'] !== []) {
-        page(['saisie' => $demande, 'resultat' => ['erreurs' => $evaluation['erreurs'], 'lignes' => [], 'detail' => [], 'reservable' => false]]);
+        page(['saisie' => $demande, 'resultat' => Presentation::refus($evaluation['erreurs'])]);
         return;
     }
     page([
         'saisie' => $demande,
+        'resultat' => Presentation::devis($evaluation['devis'], true),
         'message' => ['type' => 'ok', 'texte' => 'Demande acceptable : le bungalow est disponible et la demande respecte les règles.'],
     ]);
 });
