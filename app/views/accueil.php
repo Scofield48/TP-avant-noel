@@ -95,6 +95,26 @@ $s = $saisie;
 <?php endif; ?>
 
 <section>
+  <h2>Prochaine arrivée libre</h2>
+  <form method="post" action="/libre" class="grille">
+    <label>Bungalow
+      <select name="id_bungalow">
+        <?php foreach ($bungalows as $b): ?>
+          <option value="<?= $e($b['id']) ?>" <?= ((int) ($saisie_libre['id_bungalow'] ?? 1) === (int) $b['id']) ? 'selected' : '' ?>><?= $e($b['nom']) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <label>Nombre de nuits <input type="number" name="nuits" min="1" max="30" value="<?= $e($saisie_libre['nuits'] ?? 1) ?>"></label>
+    <label>Recherche à partir du <input type="date" name="debut" value="<?= $e($saisie_libre['debut'] ?? $jour) ?>"></label>
+    <input type="hidden" name="jour" value="<?= $e($jour) ?>">
+    <label>&nbsp;<button type="submit">Chercher</button></label>
+  </form>
+  <?php if ($recherche): ?>
+    <p class="<?= $e($recherche['type']) ?>"><?= $e($recherche['texte']) ?></p>
+  <?php endif; ?>
+</section>
+
+<section>
   <h2>Réservations</h2>
   <table>
     <tr><th>N°</th><th>Bungalow</th><th>Client</th><th>Séjour</th><th class="n">Net</th><th class="n">Versé</th><th>Statut</th><th></th></tr>
