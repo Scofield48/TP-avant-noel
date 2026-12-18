@@ -7,6 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Devis;
 use Bungalows\Presentation;
+use Bungalows\Reservations;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -66,6 +67,30 @@ Flight::route('POST /devis', function () {
         'resultat' => Presentation::devis($evaluation['devis'], true),
         'message' => ['type' => 'ok', 'texte' => 'Demande acceptable : le bungalow est disponible et la demande respecte les règles.'],
     ]);
+});
+
+Flight::route('POST /reserver', function () {
+    $demande = demande();
+    $reservation = Reservations::reserver(Base::ouvrir(), $demande, jourDuFormulaire());
+    if ($reservation['ok']) {
+        page([
+            'resultat' => Presentation::devis($reservation['devis'], false),
+            'message' => ['type' => 'ok', 'texte' => Presentation::confirmation($reservation)],
+        ]);
+        return;
+    }
+    page([
+        'saisie' => $demande,
+        'resultat' => Presentation::refus($reservation['erreurs']),
+        'message' => ['type' => 'erreur', 'texte' => "Réservation refusée : rien n'a été enregistré."],
+    ]);
+});
+
+Flight::route('POST /annuler/@id', function ($id) {
+    $annulation = Reservations::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
+    page(['message' => $annulation['ok']
+        ? ['type' => 'ok', 'texte' => Presentation::annulation($annulation)]
+        : ['type' => 'erreur', 'texte' => implode(' ', $annulation['erreurs'])]]);
 });
 
 Flight::start();
